@@ -50,8 +50,8 @@ New posts go out one a week, on Tuesday at 07:00 CET, with a LinkedIn post at 08
 2. Save the LinkedIn text and its 1200 x 1500 image as `social/linkedin/<date>-<slug>.md` and
    `.png`, and schedule it on LinkedIn. The `linkedin` skill (`.claude/skills/linkedin/`) has the
    steps. Hugo only reads `content/`, so these files are never published.
-3. Merge to `master`. The deploy also runs every Tuesday at 06:00 UTC and publishes the posts
-   whose date has passed.
+3. Merge to `master`. The deploy also runs several times every Tuesday between 05:07 and 09:41
+   UTC and publishes the posts whose date has passed.
 
 GitHub turns the Tuesday build off after 60 days without a commit to this repository. Commit
 something before then, or run the workflow by hand from the Actions tab.
