@@ -12,7 +12,7 @@ One blog post a week, every Tuesday. The blog post goes live at 07:00 CET, the L
 1. List the dates already taken: `ls social/linkedin/`.
 2. Take the next free Tuesday. Skip the weeks of 25 December and 1 January.
 3. A post may only link to blog posts that are live on its date. Check the `/blog/` links in the post against their `date`.
-4. Give the blog post that date with a time: `date = "2027-02-09T07:00:00+01:00"` (`+02:00` in summer time). Hugo leaves a future post out of the build. The Tuesday build in `deploy.yml` (06:00 UTC) publishes it.
+4. Give the blog post that date with a time: `date = "2027-02-09T07:00:00+01:00"` (`+02:00` in summer time). Hugo leaves a future post out of the build. The Tuesday builds in `deploy.yml` (several between 05:07 and 09:41 UTC) publish it.
 
 Done when the blog date and the LinkedIn date are the same Tuesday.
 

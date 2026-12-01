@@ -5,11 +5,14 @@ on:
     branches:
       - master
   # Hugo leaves posts with a future date out of the build, so a scheduled post only appears after
-  # a build on or after its date. Posts are scheduled for Tuesday 07:00 CET; this build runs at
-  # 06:00 UTC (07:00 CET, 08:00 CEST), and GitHub may start it up to about an hour late.
+  # a build on or after its date. Posts are scheduled for Tuesday 07:00 CET (06:00 UTC) and the
+  # LinkedIn post links to them at 08:30 CET (07:30 UTC). GitHub starts scheduled runs late, by up
+  # to 11 hours, or skips them, mostly at the top of the hour. So this builds 15 times on Tuesday,
+  # at odd minutes from 05:07 to 09:41 UTC (05:00 UTC is 07:00 in summer time). A build that finds
+  # nothing new publishes nothing.
   # GitHub disables this schedule after 60 days without a commit to the repository.
   schedule:
-    - cron: "0 6 * * 2"
+    - cron: "7,23,41 5-9 * * 2"
   workflow_dispatch:
 
 # One deploy at a time; a newer push waits instead of racing the older one.
