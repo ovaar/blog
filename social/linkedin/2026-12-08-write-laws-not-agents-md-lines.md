@@ -2,7 +2,7 @@
 linkedin = "2026-12-08T08:30:00+01:00"
 blog = "2026-12-08T07:00:00+01:00"
 url = "https://ovaar.github.io/blog/write-laws-not-agents-md-lines/"
-status = "review"
+status = "scheduled"
 image = "2026-12-08-write-laws-not-agents-md-lines.png"
 +++
 
