@@ -10,6 +10,10 @@
   (dict "kind" "csg" "name" "Boolean operations" "topics" "Geometry · CSG" "note" "A circle and a square combined by union, intersection and difference. With signed distances each operation is a min or a max; the removed material stays as faint dots.")
   (dict "kind" "parity" "name" "Inside or outside" "topics" "Geometry · CSG" "note" "A ray from a point through a star-shaped outline. Odd crossings mean inside, even mean outside, whichever way the ray points.")
   (dict "kind" "csgsteps" "name" "Mesh boolean" "topics" "Geometry · CSG" "note" "The four steps of a mesh boolean on a 2D slice: find where the outlines cross, cut them there, classify each piece as in or out, keep what the operation asks for.")
+  (dict "kind" "sprint" "name" "Sprint and pipeline" "topics" "Agents · Workflow" "note" "Above, a sprint finishes work one item at a time and ships it all at the release. Below, a pod's pipeline ships each item on its own. The counters show work that is done but not shipped.")
+  (dict "kind" "bottleneck" "name" "Moving bottleneck" "topics" "Agents · Workflow" "note" "Five stages of delivery. The slow stage lights up and work piles up below it while the stages after it wait. With agents the constraint moves: from building, to review, to preparation, to your attention, to validation.")
+  (dict "kind" "attention" "name" "Attention" "topics" "Agents · Workflow" "note" "One person and one to eight agents. Each agent works, then waits for a decision. Past a few agents the person is always busy, and the waiting grows instead of the output.")
+  (dict "kind" "gates" "name" "Gates" "topics" "Agents · Quality" "note" "Changes pass seven checks in a row, from the spec to the metric after release. A caught change goes back to rework; most are caught by the cheap checks on the left.")
   (dict "kind" "field" "name" "Noise field" "topics" "Everything else" "note" "Interfering sine waves, dithered into characters. The fallback for posts without a more specific subject.")
 }}
 <div class="page">
