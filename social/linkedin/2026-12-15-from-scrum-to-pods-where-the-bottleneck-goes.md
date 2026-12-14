@@ -1,10 +1,10 @@
 +++
-linkedin = "2027-02-09T08:30:00+01:00"
-blog = "2027-02-09T07:00:00+01:00"
+linkedin = "2026-12-15T12:00:00+01:00"
+blog = "2026-12-14T09:00:00+01:00"
 url = "https://ovaar.github.io/blog/from-scrum-to-pods-where-the-bottleneck-goes/"
 status = "review"
-image = "2027-02-09-from-scrum-to-pods-where-the-bottleneck-goes.png"
-video = "2027-02-09-from-scrum-to-pods-where-the-bottleneck-goes.mp4"
+image = "2026-12-15-from-scrum-to-pods-where-the-bottleneck-goes.png"
+video = "2026-12-15-from-scrum-to-pods-where-the-bottleneck-goes.mp4"
 +++
 
 A study of 725,938 engineers: AI tools added about 30% more code, but no measurable extra finished work. Pull requests waited 49% longer to merge.

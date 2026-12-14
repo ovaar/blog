@@ -1,5 +1,5 @@
 +++
-date = "2027-02-09T07:00:00+01:00"
+date = "2026-12-14T09:00:00+01:00"
 title = "From Scrum to pods: where the bottleneck goes next"
 description = "We stopped running Scrum and moved to pods with value pipelines. Each fix moved the bottleneck: bugs, review, preparation, attention, then validation."
 type = "post"
