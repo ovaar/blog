@@ -527,6 +527,225 @@
     }
   };
 
+  /* ---------- delivery flow: from sprints to value pipelines ---------- */
+
+  // Evenly spaced stations on a lane: a dotted rail, a cross per station, its name above.
+  function stations(g, left, right, y, names, a) {
+    var xs = [], m = names.length;
+    for (var c = left; c <= right; c += 2) g.put(c, y, '·', 0.18);
+    for (var s = 0; s < m; s++) {
+      var x = Math.round(left + (right - left) * s / (m - 1)), nm = names[s];
+      xs.push(x);
+      g.put(x, y, '┼', a, true);
+      g.text(clamp(x - Math.floor(nm.length / 2), 0, g.cols - nm.length), y - 1, nm, a);
+    }
+    return xs;
+  }
+
+  // Above: a two-week sprint finishes work one item at a time, but it all waits for the release.
+  // Below: a pod's pipeline ships each item on its own. The counters show what is done but unshipped.
+  SCENES.sprint = {
+    draw: function (g, t) {
+      var wide = g.cols > 60, left = wide ? 9 : 2, right = g.cols - (wide ? 14 : 3);
+      var yA = Math.round(g.rows * 0.3), yB = Math.round(g.rows * 0.76), n = 8;
+      var P = 12, u = (t % P) / P, w = Math.min(1, u / 0.8), r = clamp((u - 0.8) / 0.2, 0, 1);
+
+      var bx0 = left, bx1 = Math.round(left + (right - left) * 0.66), inner = bx1 - bx0 - 4;
+      g.box(bx0, yA - 2, bx1 - bx0 + 1, 5, 0.35);
+      g.text(bx0 + 2, yA - 2, ' sprint ', 0.6);
+      for (var d = 0; d < 10; d++) g.put(bx0 + 2 + Math.round(inner * d / 9), yA + 1, '·', 0.3);
+      if (r === 0) g.put(bx0 + 2 + inner * w, yA + 1, '▲', 0.85, true);
+      g.text(right - 7, yA - 1, 'customer', 0.5);
+      g.put(right, yA, '┼', 0.5, true);
+      var done = Math.floor(w * n), waiting = r === 0 ? done : r < 0.95 ? n : 0;
+      for (var i = 0; i < n; i++) {
+        var x0 = bx1 - 2 - i * 2;
+        if (r === 0) { if (i < done) g.put(x0, yA, '■', 0.75, true); continue; }
+        var x = Math.min(right - i, x0 + r * (right - x0 + 6));
+        if (r < 0.95) g.put(x, yA, '■', 0.9, true);
+      }
+      if (r > 0 && r < 0.95) g.text(bx1 + 2, yA + 1, 'release', 0.7);
+
+      var names = wide ? ['idea', 'spec', 'build', 'review', 'ship', 'learn'] : ['idea', 'spec', 'build', 'ship'];
+      var xs = stations(g, left, right, yB, names, 0.5), m = 6, v = 0.11, inReview = 0;
+      var a0 = xs[names.length - 3], a1 = xs[names.length - 2];
+      for (var k = 0; k < m; k++) {
+        var f = (t * v + k / m) % 1, head = left + f * (right - left);
+        if (head > a0 && head < a1) inReview++;
+        g.put(head, yB, '■', 0.95, true);
+        g.put(head - 1, yB, '■', 0.5);
+        if (head > right - 2) g.put(right, yB + 1, '✓', 0.9, true);
+      }
+
+      if (wide) {
+        g.text(1, yA, 'scrum', 0.5); g.text(1, yB, 'pod', 0.5);
+        g.text(right + 3, yA, 'waiting ' + waiting, 0.6);
+        g.text(right + 3, yB, 'waiting ' + inReview, 0.6);
+      } else {
+        g.text(left, yA - 3, 'scrum · waiting ' + waiting, 0.5);
+        g.text(left, yB - 3, 'pod · waiting ' + inReview, 0.5);
+      }
+    }
+  };
+
+  // The constraint moves. Each phase lights the slow stage; work piles up below it, and the
+  // stages after it starve. In the fourth phase the constraint is the person all stages ask.
+  var BOTTLENECKS = [
+    { at: [1], text: 'bugs: building and fixing is the slow step', short: 'bugs' },
+    { at: [2], text: 'review: agents write faster than people read', short: 'review' },
+    { at: [0], text: 'preparation: agents wait for clear, small work', short: 'preparation' },
+    { at: [0, 2, 4], text: 'attention: every stage needs you', short: 'your attention' },
+    { at: [4], text: 'validation: shipped faster than anyone checks it', short: 'validation' }
+  ];
+
+  SCENES.bottleneck = {
+    draw: function (g, t) {
+      var D = 6, nb = BOTTLENECKS.length, ph = Math.floor(t / D) % nb, p = (t % D) / D, B = BOTTLENECKS[ph];
+      var wide = g.cols > 60, left = wide ? 6 : 3, right = g.cols - (wide ? 7 : 4);
+      var y = Math.round(g.rows * 0.5);
+      var names = ['prepare', 'build', 'review', 'ship', 'validate'];
+      var xs = stations(g, left, right, y, names, 0.4), first = B.at[0], xb = xs[first];
+
+      // Upstream of the constraint work arrives quickly; downstream it trickles.
+      for (var k = 0; k < 5; k++) {
+        var f = (t * 0.45 + k / 5) % 1, x = 0 + f * (xb - 1);
+        if (xb > 2) g.put(x, y, '■', 0.85, true);
+      }
+      var fd = (t * 0.13) % 1;
+      g.put(xb + 1 + fd * (g.cols - xb), y, '■', 0.85, true);
+      if (first === 0 && B.at.length === 1) g.text(xs[1] - 1, y + 2, 'idle', 0.35 + 0.2 * Math.sin(t * 3));
+
+      var room = g.rows - y - 4, maxH = Math.max(1, Math.min(room, B.at.length > 1 ? Math.max(4, room >> 1) : Math.max(7, room)));
+      B.at.forEach(function (s) {
+        var nm = names[s], h = 1 + Math.floor(p * maxH);
+        g.text(clamp(xs[s] - Math.floor(nm.length / 2), 0, g.cols - nm.length), y - 1, nm, 1);
+        for (var j = 1; j <= h; j++) for (var c = -1; c <= 1; c++) g.put(xs[s] + c * 2, y + j, '■', 0.9 - j * 0.08, true);
+      });
+
+      if (B.at.length > 1) {
+        var cx = xs[2], yy = Math.max(1, y - 5);
+        g.text(cx - 1, yy, 'you', 1);
+        B.at.forEach(function (s) { g.line(cx, yy + 1, xs[s], y - 2, 0.35, null, [2, 1]); });
+        if (wide) {
+          var bars = 10, fill = Math.min(bars, Math.round((0.6 + 0.4 * p) * bars)), meter = '';
+          for (var b = 0; b < bars; b++) meter += b < fill ? '█' : '░';
+          g.text(cx + 5, yy, 'attention ' + meter, 0.6);
+        }
+      }
+
+      var dots = '';
+      for (var i = 0; i < nb; i++) dots += (i === ph ? '●' : '○') + ' ';
+      // Small panels keep the top rows for the 'you' node; the caption already numbers the phase.
+      if (y - 5 > 2) g.text(left, 1, 'bottleneck  ' + dots, 0.55);
+      var cap = (ph + 1) + '/' + nb + '  ' + (wide ? B.text : B.short);
+      g.text(left, g.rows - 2, cap.slice(0, g.cols - left - 1), 0.85);
+    }
+  };
+
+  // One person, n agents. Each agent works on its own, then waits for a decision from the
+  // person. Past a few agents the person is always busy and the waiting grows, not the output.
+  SCENES.attention = {
+    init: function (g, rand) {
+      var work = [];
+      for (var i = 0; i < 8; i++) work.push(1.4 + rand() * 1.2);
+      return { work: work };
+    },
+    draw: function (g, t, st) {
+      var D = 7, counts = [1, 2, 4, 8], ph = Math.floor(t / D) % counts.length, T = t % D;
+      var n = Math.min(counts[ph], Math.max(1, g.rows - 6));
+      var R = 0.7, SW = 0.3, dt = 0.05, steps = Math.floor(T / dt);
+      var prog = [], wait = [], serving = -1, left = 0, lastLane = -1, switches = 0, done = 0, busy = 0;
+      for (var i = 0; i < n; i++) { prog.push(i / n * 0.6); wait.push(-1); }
+      for (var s = 0; s < steps; s++) {
+        var now = s * dt;
+        for (i = 0; i < n; i++) {
+          if (wait[i] >= 0 || i === serving) continue;
+          prog[i] += dt / st.work[i];
+          if (prog[i] >= 1) { prog[i] = 1; wait[i] = now; }
+        }
+        if (serving < 0) {
+          var pick = -1;
+          for (i = 0; i < n; i++) if (wait[i] >= 0 && (pick < 0 || wait[i] < wait[pick])) pick = i;
+          if (pick >= 0) {
+            serving = pick; wait[pick] = -1;
+            left = R + (pick !== lastLane && lastLane >= 0 ? SW : 0);
+            if (pick !== lastLane && lastLane >= 0) switches++;
+            lastLane = pick;
+          }
+        }
+        if (serving >= 0) {
+          busy += dt; left -= dt;
+          if (left <= 0) { prog[serving] = 0; serving = -1; done++; }
+        }
+      }
+      var nowT = steps * dt, waiting = 0;
+      var wide = g.cols > 60, x0 = wide ? 4 : 2, bw = Math.max(8, Math.min(28, g.cols - (wide ? 40 : 14)));
+      // Lay out for the largest count so the panel does not jump between phases.
+      var nMax = Math.min(8, Math.max(1, g.rows - 6)), sp = nMax * 2 + 4 <= g.rows ? 2 : 1;
+      var top = Math.max(1, Math.floor((g.rows - (nMax * sp + 4)) / 2));
+      for (i = 0; i < n; i++) {
+        var row = top + 2 + i * sp, bar = '', fill = Math.round(prog[i] * bw);
+        for (var b = 0; b < bw; b++) bar += b < fill ? '█' : '░';
+        g.text(x0, row, (wide ? 'agent ' : 'a') + (i + 1), 0.5);
+        g.text(x0 + (wide ? 9 : 4), row, bar, i === serving ? 0.95 : 0.45);
+        var tail = x0 + (wide ? 9 : 4) + bw + 2;
+        if (i === serving) { g.put(x0 - 2, row, '▶', 1, true); g.text(tail, row, 'with you', 0.9); }
+        else if (wait[i] >= 0) {
+          waiting++;
+          g.text(tail, row, wide ? 'waiting ' + (nowT - wait[i]).toFixed(1) + 's' : 'waits', 0.75);
+        }
+      }
+      var load = nowT > 0 ? busy / nowT : 0, meter = '';
+      for (var m = 0; m < 10; m++) meter += m < Math.round(load * 10) ? '█' : '░';
+      g.text(x0, top, 'agents ' + n + '   done ' + done + (wide ? '   waiting ' + waiting + '   switches ' + switches : ''), 0.6);
+      g.text(x0, Math.min(g.rows - 2, top + 2 + n * sp + 1), 'you ' + meter + ' ' + Math.round(load * 100) + '% busy', 0.85);
+    }
+  };
+
+  // Checks and balances in series. Most bad changes are caught by the cheap gates on the left;
+  // a caught change goes back to rework. The tallies count the last 40 changes.
+  var GATES = ['spec', 'types', 'tests', 'critic', 'human', 'canary', 'metric'];
+  var GATE_ODDS = [0.12, 0.1, 0.12, 0.1, 0.06, 0.04, 0.04];
+
+  function gateOf(k, seed) {
+    var h = cellHash(k, 7, seed), acc = 0;
+    for (var i = 0; i < GATE_ODDS.length; i++) { acc += GATE_ODDS[i]; if (h < acc) return i; }
+    return -1;
+  }
+
+  SCENES.gates = {
+    draw: function (g, t, st, seed) {
+      var wide = g.cols > 60, left = wide ? 8 : 2, right = g.cols - (wide ? 11 : 4);
+      var y = Math.round(g.rows * 0.4), yb = Math.min(g.rows - 4, y + 5);
+      var xs = stations(g, left, right, y, GATES, 0.5), span = right - left, v = span / 9, gap = 1.1;
+      for (var c = left; c <= right; c += 3) g.put(c, yb, '·', 0.12);
+      g.text(left, yb + 1, '← rework', 0.35);
+      if (wide) { g.text(1, y, 'change', 0.45); g.text(right + 2, y, 'customer', 0.5); }
+
+      // Draw every change still on screen; count the last 40 that have passed or been stopped.
+      // k may be negative right after load, so the tally is always over 40 changes.
+      var kNow = Math.floor(t / gap), kDone = Math.floor((t - 9.5) / gap);
+      var tally = GATES.map(function () { return 0; }), shipped = 0, seen = 0;
+      for (var k = Math.min(kDone - 39, kNow - 16); k <= kNow; k++) {
+        var fg = gateOf(k, seed), x = left + (t - k * gap) * v, counted = k <= kDone && k > kDone - 40;
+        if (counted) { seen++; if (fg >= 0) tally[fg]++; else shipped++; }
+        if (fg >= 0 && x >= xs[fg]) {
+          var tr = (x - xs[fg]) / v;
+          if (tr < 0.7) g.put(xs[fg], y + 1, fg === 5 ? '↺' : 'x', 1, true);
+          else {
+            var rx = xs[fg] - (tr - 0.7) * v * 1.6;
+            if (rx >= left) g.put(rx, yb, '■', 0.4, true);
+          }
+          continue;
+        }
+        if (x > right) { if (x < right + 2) g.put(right, y + 1, '✓', 0.9, true); continue; }
+        g.put(x, y, '■', 0.95, true);
+      }
+      for (var i = 0; i < GATES.length; i++) if (tally[i]) g.text(xs[i] - (tally[i] > 9 ? 1 : 0), y + 2, String(tally[i]), 0.55);
+      g.text(left, 1, wide ? 'last ' + seen + ' changes: ' + shipped + ' reached a customer, ' + (seen - shipped) + ' were stopped by a gate' : 'shipped ' + shipped + ' of ' + seen, 0.6);
+    }
+  };
+
   /* ---------- boolean operations (CSG) ----------
    * Three figures for the CSG post. Inside an article figure they are interactive: the reader
    * drags the handle (shape B or the probe) and picks options from buttons the panel adds
