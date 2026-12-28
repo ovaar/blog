@@ -333,7 +333,7 @@ def main():
     for date, offset, slug, category, title, art, text in POSTS:
         name = f"{date}-{slug}"
         (HERE / f"{name}.md").write_text(
-            f'+++\nlinkedin = "{date}T{"12:30" if date == "2027-01-05" else "08:30"}:00{offset}"\nblog = "{BLOG[slug]}T07:00:00+01:00"\nurl = "https://ovaar.github.io/blog/ai-2027-{slug[9:]}/"\nstatus = "review"\nimage = "{name}.png"\n+++\n\n{text.strip()}\n'
+            f'+++\nlinkedin = "{date}T{"12:30" if date == "2027-01-05" else "08:30"}:00{offset}"\nblog = "{BLOG[slug]}T07:00:00+01:00"\nurl = "https://ovaar.github.io/blog/ai-2027-{slug[9:]}/"\nstatus = "scheduled"\nimage = "{name}.png"\n+++\n\n{text.strip()}\n'
         )
         drawing = "\n".join("".join(row) for row in art())
         with tempfile.TemporaryDirectory() as tmp:
