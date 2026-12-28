@@ -2,7 +2,7 @@
 linkedin = "2026-12-30T08:30:00+01:00"
 blog = "2026-12-29T07:00:00+01:00"
 url = "https://ovaar.github.io/blog/ai-2027-horizon/"
-status = "review"
+status = "scheduled"
 image = "2026-12-30-forecast-horizon.png"
 +++
 
