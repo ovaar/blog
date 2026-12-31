@@ -251,12 +251,12 @@ https://ovaar.github.io/blog/ai-2027-review/
 
 #codereview #aiagents #engineering
 """),
-    ("2027-01-01", "+01:00", "forecast-ide", "AI in 2027 · 4/8", "The editor stops being the main window", vanishing_ide, """
-Prediction: by the end of 2027, most of your day is not spent in an editor.
+    ("2027-01-01", "+01:00", "forecast-ide", "AI in 2027 · 4/8", "You no longer open an editor", vanishing_ide, """
+Starting in 2027, as a software engineer you no longer open an editor.
 
 JetBrains, the company behind IntelliJ, wrote in December 2026 that the IDE as most people think of it is going away.
 
-You will still open files. You will do it to check work, more than to write it.
+You will still open files. You will do it to check work, not to write it.
 
 https://ovaar.github.io/blog/ai-2027-ide/
 

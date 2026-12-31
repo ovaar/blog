@@ -1,13 +1,13 @@
 +++
 date = "2026-12-31T07:00:00+01:00"
-title = "Prediction for 2027: the editor stops being the main window"
-description = "JetBrains says the IDE as most people think of it is going away. I expect most of the day to move out of the editor."
+title = "Starting for 2027: you no longer open an editor"
+description = "JetBrains says the IDE as most people think of it is going away. From 2027, you open files to check work, not to write it."
 type = "post"
 categories = ["AI"]
 tags = ["ai", "forecast", "agents"]
 +++
 
-By the end of 2027, I expect most of a developer's day to be spent outside the editor.
+Starting in 2027, as a software engineer you no longer open an editor to write code. You will still open files. You will do it to check work, not to write it.
 
 ```text
   +----------------------------------------------------------------------+
@@ -48,8 +48,8 @@ In December 2026 JetBrains [wrote](https://blog.jetbrains.com/blog/2026/12/15/re
 
 ## What changes
 
-The editor does not disappear. It becomes the place you go to check something, more than the place you write it. The main window holds the task list, the agent runs, the test results and the diffs.
+Agents write the code. Your main window holds the task list, the agent runs, the test results and the diffs. You open a file when a diff or a failing test gives you a reason to look. When something is wrong, you tell the agent what to change instead of typing the fix.
 
-The code intelligence stays useful, because agents need it too.
+The code intelligence inside the IDE stays useful, because agents need it too.
 
-I am wrong if, a year from now, you and your colleagues still spend most of the day typing code in an editor.
+If you're still opening your IDE to edit code, try it, uninstall it and start writing laws for agents to abide by instead. A law is a check that fails the build, not a line of prose an agent may skip. I wrote about that in [Write laws, not another line in AGENTS.md](/blog/write-laws-not-agents-md-lines/).
