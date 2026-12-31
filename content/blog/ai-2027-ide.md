@@ -1,6 +1,6 @@
 +++
 date = "2026-12-31T07:00:00+01:00"
-title = "Starting for 2027: you no longer open an editor"
+title = "Starting in 2027: you no longer open an editor"
 description = "JetBrains says the IDE as most people think of it is going away. From 2027, you open files to check work, not to write it."
 type = "post"
 categories = ["AI"]
